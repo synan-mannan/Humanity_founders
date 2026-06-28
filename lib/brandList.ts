@@ -1,0 +1,22 @@
+export const BRANDS = [
+  "Levi's",
+  "Wrangler",
+  "Lee",
+  "American Eagle",
+  "Gap",
+  "Diesel",
+  "Pepe Jeans",
+  "Calvin Klein",
+  "Tommy Hilfiger",
+  "Zara",
+  "H&M",
+  "Uniqlo",
+  "True Religion",
+  "G-Star",
+  "Lucky Brand",
+  "Lee Cooper",
+  "Jack & Jones",
+  "Flying Machine",
+  "Spykar",
+  "Roadster"
+] as const;

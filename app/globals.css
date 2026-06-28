@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+:root {
+  --background: #FDFBF7; /* Soft Premium Cream */
+  --foreground: #0A1128; /* Deep Navy */
+  --primary: #0A1128;
+  --secondary: #4A6984; /* Denim Blue */
+  --accent: #C5A059;    /* Warm Gold */
+  
+  --card-bg: rgba(255, 255, 255, 0.7);
+  --card-border: rgba(10, 17, 40, 0.08);
+}
+
+@theme {
+  --color-brand-navy: #0A1128;
+  --color-brand-cream: #FDFBF7;
+  --color-brand-blue: #4A6984;
+  --color-brand-gold: #C5A059;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+  margin: 0;
+}
+
+/* Glassmorphism Luxury Cards */
+.glass-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px -10px rgba(10, 17, 40, 0.04);
+}
+
+/* Custom Scrollbar for premium feel */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(10, 17, 40, 0.15);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(10, 17, 40, 0.3);
+}
+
+/* Custom Shimmer/Skeleton Effect */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(90deg, #f3f3f3 25%, #ececec 50%, #f3f3f3 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
