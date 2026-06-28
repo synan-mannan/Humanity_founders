@@ -3,13 +3,44 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 export function useSpeechSynthesis() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [supported, setSupported] = useState(false);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
+  const [selectedVoiceName, setSelectedVoiceName] = useState<string>('');
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+
+  const updateVoices = useCallback(() => {
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      const allVoices = window.speechSynthesis.getVoices();
+      // Filter to English voices
+      const englishVoices = allVoices.filter((v) => v.lang.startsWith('en-'));
+      setVoices(englishVoices);
+
+      // If no voice is currently selected, pick a default
+      setSelectedVoiceName((prev) => {
+        if (prev && englishVoices.some((v) => v.name === prev)) return prev;
+        
+        // Pick preferred default
+        const preferred = englishVoices.find(
+          (v) =>
+            v.name.includes('Google') ||
+            v.name.includes('Natural') ||
+            v.name.includes('Samantha') ||
+            v.name.includes('Aria') ||
+            v.name.includes('Zira')
+        );
+        return preferred ? preferred.name : (englishVoices[0]?.name || '');
+      });
+    }
+  }, []);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       setSupported(true);
+      updateVoices();
+      if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = updateVoices;
+      }
     }
-  }, []);
+  }, [updateVoices]);
 
   const cancel = useCallback(() => {
     if (!supported) return;
@@ -26,21 +57,13 @@ export function useSpeechSynthesis() {
     const utterance = new SpeechSynthesisUtterance(text);
     utteranceRef.current = utterance;
 
-    // Pick a high-quality natural-sounding English voice if available
-    const voices = window.speechSynthesis.getVoices();
-    // Prefer Google US English, Microsoft Aria, or Apple Premium/Samantha voices
-    const preferredVoice = voices.find(
-      (v) =>
-        v.lang.startsWith('en-') &&
-        (v.name.includes('Google') ||
-          v.name.includes('Natural') ||
-          v.name.includes('Samantha') ||
-          v.name.includes('Aria') ||
-          v.name.includes('Zira'))
-    ) || voices.find((v) => v.lang.startsWith('en-')) || voices[0];
+    const allVoices = window.speechSynthesis.getVoices();
+    const voiceToUse = allVoices.find((v) => v.name === selectedVoiceName) || 
+                       allVoices.find((v) => v.lang.startsWith('en-')) || 
+                       allVoices[0];
 
-    if (preferredVoice) {
-      utterance.voice = preferredVoice;
+    if (voiceToUse) {
+      utterance.voice = voiceToUse;
     }
 
     // Set voice properties for a friendly, engaging stylist persona
@@ -57,7 +80,6 @@ export function useSpeechSynthesis() {
     };
 
     utterance.onerror = (e) => {
-      // In some browsers, cancel triggers error event with code 'interrupted'
       setIsSpeaking(false);
       if (e.error !== 'interrupted' && onEnd) {
         onEnd();
@@ -65,7 +87,7 @@ export function useSpeechSynthesis() {
     };
 
     window.speechSynthesis.speak(utterance);
-  }, [supported]);
+  }, [supported, selectedVoiceName]);
 
   // Clean up on unmount
   useEffect(() => {
@@ -81,5 +103,8 @@ export function useSpeechSynthesis() {
     cancel,
     isSpeaking,
     supported,
+    voices,
+    selectedVoiceName,
+    setSelectedVoiceName,
   };
 }

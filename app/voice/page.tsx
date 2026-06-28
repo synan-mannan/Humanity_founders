@@ -35,7 +35,7 @@ export default function VoiceQuizPage() {
     resetQuiz,
   } = useQuizStore();
 
-  const { speak, cancel: cancelSpeak, isSpeaking } = useSpeechSynthesis();
+  const { speak, cancel: cancelSpeak, isSpeaking, voices, selectedVoiceName, setSelectedVoiceName } = useSpeechSynthesis();
   const {
     start: startListening,
     stop: stopListening,
@@ -151,6 +151,9 @@ export default function VoiceQuizPage() {
 
   const processSpeechInput = (spokenText: string) => {
     if (isTransitioningRef.current) return;
+    
+    // Stop listening immediately so we don't capture the AI's confirmation speech
+    stopListening();
     setErrorMessage('');
 
     const text = spokenText.trim();
@@ -488,6 +491,34 @@ export default function VoiceQuizPage() {
             )}
           </div>
         </div>
+
+        {/* Voice Selection Panel */}
+        {voices.length > 0 && (
+          <div className="mt-2 mb-1 flex items-center justify-between gap-3 px-3 py-2 bg-white/40 border border-slate-200/25 rounded-2xl">
+            <span className="text-[9px] tracking-wider font-bold text-[#4A6984] uppercase">
+              Stylist Voice:
+            </span>
+            <select
+              value={selectedVoiceName}
+              onChange={(e) => {
+                setSelectedVoiceName(e.target.value);
+                // Promptly preview selected voice
+                cancelSpeak();
+                stopListening();
+                setTimeout(() => {
+                  speak("Hello! I am your new Jackie Stylist.");
+                }, 100);
+              }}
+              className="py-1 px-2.5 bg-white border border-slate-200 rounded-lg text-[10px] font-medium text-[#0A1128] focus:border-[#C5A059] focus:outline-none max-w-[180px] truncate cursor-pointer"
+            >
+              {voices.map((v) => (
+                <option key={v.name} value={v.name}>
+                  {v.name.replace('Microsoft', '').replace('Google', '').replace('Apple', '').trim()} ({v.lang})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {/* Global Control Panel */}
         <div className="flex items-center justify-between border-t border-slate-200/30 pt-4 mt-2">

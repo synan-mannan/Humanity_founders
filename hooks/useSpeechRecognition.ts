@@ -17,6 +17,7 @@ export function useSpeechRecognition() {
   const [supported, setSupported] = useState(false);
   const recognitionRef = useRef<any>(null);
   const shouldListenRef = useRef(false);
+  const isStartedRef = useRef(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -35,8 +36,12 @@ export function useSpeechRecognition() {
 
   const stop = useCallback(() => {
     shouldListenRef.current = false;
-    if (recognitionRef.current) {
-      recognitionRef.current.abort();
+    if (recognitionRef.current && isStartedRef.current) {
+      try {
+        recognitionRef.current.abort();
+      } catch (e) {
+        console.log('Recognition abort error:', e);
+      }
     }
     setIsListening(false);
   }, []);
@@ -49,11 +54,13 @@ export function useSpeechRecognition() {
     setInterimTranscript('');
     shouldListenRef.current = true;
 
-    try {
-      recognitionRef.current.start();
-    } catch (e) {
-      // recognition might already be running
-      console.log('Recognition start error (probably already running):', e);
+    if (!isStartedRef.current) {
+      try {
+        recognitionRef.current.start();
+        isStartedRef.current = true;
+      } catch (e) {
+        console.log('Recognition start error (probably already running):', e);
+      }
     }
   }, [supported]);
 
@@ -63,17 +70,22 @@ export function useSpeechRecognition() {
     const recognition = recognitionRef.current;
 
     const handleStart = () => {
+      isStartedRef.current = true;
       setIsListening(true);
     };
 
     const handleEnd = () => {
+      isStartedRef.current = false;
       setIsListening(false);
       // Auto-restart if we still want to listen and were stopped by a timeout
       if (shouldListenRef.current) {
-        try {
-          recognition.start();
-        } catch (e) {
-          console.log('Failed to auto-restart recognition:', e);
+        if (!isStartedRef.current) {
+          try {
+            recognition.start();
+            isStartedRef.current = true;
+          } catch (e) {
+            console.log('Failed to auto-restart recognition:', e);
+          }
         }
       }
     };
